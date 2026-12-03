@@ -22,12 +22,59 @@ public class AppointmentService {
         inventory = i;
     } // TODO: create/retrieve appointment, validate customer/vehicle ownership, check every part remotely, calculate server-side totals and persist only if all stock checks pass.
 
-    public createAppointment() {
+    public ServiceAppointment createAppointment(
+            edu.yeditepe.comp301.vehicle.dto.AppointmentRequest request) {
+        Customer customer = customers.findById(request.customerId()).orElseThrow();
 
+        Vehicle vehicle = vehicles.findById(request.vehicleId()).orElseThrow();
+
+        if (!vehicle.getCustomer().getId().equals(customer.getId())) {
+            throw new IllegalArgumentException("Invalid vehicle ownership.");
+        }
+
+        ServiceAppointment appointment = new ServiceAppointment(
+                request.appointmentDate(),
+                "PENDING",
+                customer,
+                vehicle
+        );
+
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (var item : request.items()) {
+            var part = inventory.getPart(item.partId());
+            var availability = inventory.checkAvailability(
+                    item.partId(),
+                    item.quantity()
+            );
+
+            if (!availability.available()) {
+                throw new IllegalStateException("Insufficient stock");
+            }
+
+            AppointmentItem appointmentItem = new AppointmentItem(
+                    item.description(),
+                    item.partId(),
+                    item.quantity(),
+                    part.unitPrice()
+            );
+
+            appointment.addItem(appointmentItem);
+
+            BigDecimal subtotal = part.unitPrice().multiply(
+                    BigDecimal.valueOf(item.quantity())
+            );
+
+            total = total.add(subtotal);
+        }
+
+        appointment.setEstimatedTotal(total);
+
+        return appointments.save(appointment);
     }
 
-    public getAppointment() {
-
+    public ServiceAppointment getAppointment(Long id) {
+        return appointments.findById(id).orElseThrow();
     }
 
     public List<ServiceAppointment> byCustomer(Long id) {
