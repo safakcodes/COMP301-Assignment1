@@ -15,6 +15,19 @@ public class AppointmentController {
     public AppointmentController(AppointmentService s) {
         this.s = s;
     } // TODO: POST /appointments and GET /appointments/{id}.
+    @PostMapping("/appointments")
+    @ResponseStatus(org.springframework.http.HttpStatus.CREATED)
+    public ServiceAppointment create(
+            @jakarta.validation.Valid
+            @RequestBody edu.yeditepe.comp301.vehicle.dto.AppointmentRequest request) {
+
+        return s.createAppointment(request);
+    }
+
+    @GetMapping("/appointments/{id}")
+    public ServiceAppointment get(@PathVariable Long id) {
+        return s.getAppointment(id);
+    }
 
     @GetMapping("/customers/{id}/appointments")
     public List<ServiceAppointment> customer(@PathVariable Long id) {
