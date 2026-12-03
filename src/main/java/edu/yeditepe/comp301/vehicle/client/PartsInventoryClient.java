@@ -15,7 +15,7 @@ public class PartsInventoryClient {
     } // TODO: synchronous getPart(id) and checkAvailability(id, quantity) calls.
     public PartResponse getPart(Long id) {
         return client.get()
-        .uri("/api/parts/{id}, id")
+        .uri("/api/parts/{id}", id)
         .retrieve()
         .body(PartResponse.class);
 
